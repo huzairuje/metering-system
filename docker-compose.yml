@@ -1,0 +1,26 @@
+services:
+  metering-system:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: metering-system
+    ports:
+      - "5656:5656"
+    environment:
+      - PORT=5656
+    volumes:
+      # Persist uploaded files (optional)
+      - ./uploads:/app/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5656/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - metering-network
+
+networks:
+  metering-network:
+    driver: bridge
